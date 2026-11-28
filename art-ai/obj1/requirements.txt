@@ -1,0 +1,30 @@
+# Objective 1 -- exact versions these results were produced with.
+#
+# Install into a clean Python 3.12.13 environment:
+#     python -m venv .venv && .venv/Scripts/activate      (Windows)
+#     pip install -r requirements.txt
+#
+# Recorded from the interpreter that produced runs/: Windows-11-10.0.26200-SP0
+# Every run also writes its own library versions into config.json, so a result can
+# always be traced to the stack that produced it even if this file drifts.
+
+torch==2.13.0+cpu
+numpy==2.5.1
+scipy==1.18.0
+pandas==3.0.5
+matplotlib==3.11.2
+nasim==0.12.0
+gymnasium==1.4.0
+PyYAML==6.0.3
+pytest==9.2.0
+
+# torch is the CPU build. These experiments are CPU-only by design: the networks are
+# two 64-unit layers and the bottleneck is the NASim simulator, not matrix multiplies,
+# so a GPU would not help and would add a reproducibility variable. Install the CPU
+# wheel explicitly if pip resolves a CUDA build:
+#     pip install torch==2.13.0+cpu --index-url https://download.pytorch.org/whl/cpu
+#
+# rliable is deliberately NOT a dependency. IQM and the stratified bootstrap are
+# implemented directly in analysis/stats.py (about forty lines, unit-tested against
+# hand-computed values in tests/test_analysis.py) so the resampling is auditable and
+# the result does not depend on an unpinned third-party release.

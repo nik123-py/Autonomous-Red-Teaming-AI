@@ -1,0 +1,11 @@
+# A1 -- Action masking (Li and Wu [9]).
+# Invalid actions are removed from the policy's choices. The mask is built from the
+# agent's observation only (see src/masking.py) and is applied identically in the
+# rollout and in the PPO update.
+arm: A1
+knowledge:
+  kind: action_mask
+  # The three categories from Li and Wu [9]:
+  mask_undiscovered: true      # target not yet discovered / not reachable
+  mask_already_owned: true     # host already at the access level the action would grant
+  mask_redundant_scans: true   # a scan whose result the agent already has

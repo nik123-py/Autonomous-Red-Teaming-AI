@@ -1,0 +1,63 @@
+# Objective 1 -- SHARED base config.
+#
+# Every arm inherits this file. Per the guide's section 5 (fairness controls), an arm
+# config may ONLY set keys under its own `knowledge:` block. Any arm file that tries to
+# override a key defined here is rejected at load time by src/config.py -- the comparison
+# is invalid if anything but the knowledge component differs, so this is enforced in code
+# rather than left to discipline.
+
+experiment: objective1
+
+# ---------------------------------------------------------------- environment (identical)
+env:
+  simulator: nasim
+  fully_obs: false          # partial observability, same in every condition (guide s2)
+  flat_actions: true
+  flat_obs: false           # we flatten ourselves; the 2D obs is what the A1 mask reads
+  # episode_step_limit and the step budget live in the scenario files: a 16-host network
+  # needs a longer episode than an 8-host one. They are identical across ARMS, which is
+  # what fairness control section 5 requires; they differ only with network size.
+
+# ---------------------------------------------------------------- agent (identical)
+agent:
+  algo: ppo                 # one algorithm for every condition, no exceptions
+  hidden_sizes: [64, 64]
+  activation: tanh
+  gamma: 0.99
+  gae_lambda: 0.95
+  rollout_length: 1024
+  batch_size: 256
+  ppo_epochs: 4
+  clip_range: 0.2
+  value_coef: 0.5
+  max_grad_norm: 0.5
+  learning_rate: 0.0003     # tuned value goes here after the tuning stage
+  entropy_coef: 0.01        # tuned value goes here after the tuning stage
+  optimizer: adam
+  obs_normalization: false
+
+# ---------------------------------------------------------------- budget (identical)
+budget:
+  # total_env_steps and eval_every_steps are set per scenario (see scenario_*.yaml),
+  # chosen from the pilot and committed BEFORE the full runs.
+  pilot_note: "see README.md section 'Pilot and committed settings'"
+
+# ---------------------------------------------------------------- evaluation (identical)
+eval:
+  episodes: 50              # evaluation episodes per evaluation point
+  # The success threshold is committed here before the full runs so it cannot drift
+  # after seeing results (guide s6 + pitfall checklist).
+  success_threshold: 0.8    # first eval at which >=80% of eval episodes reach the goal
+  threshold_window: 1       # evaluations that must meet it (1 = first crossing)
+  final_window: 5           # "final" metrics = mean over the last 5 evaluations
+  # Evaluation always scores the ORIGINAL, unshaped environment reward.
+  use_unshaped_reward: true
+
+# ---------------------------------------------------------------- seeds (three disjoint sets)
+# Separate sets so hyperparameters are never picked on the seeds used for reporting
+# (guide s6 + pitfall checklist). Ranges are disjoint by construction.
+seeds:
+  tuning: [1000, 1001, 1002]
+  final:  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+  eval:   [50000, 50001, 50002, 50003, 50004]   # fixed evaluation seeds, same for all arms
+  pilot:  [1000, 1001, 1002]                    # pilot reuses the tuning set, never `final`

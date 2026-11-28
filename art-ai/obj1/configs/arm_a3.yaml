@@ -1,0 +1,17 @@
+# A3 -- Demonstrations (Zennaro and Erdodi [12]).
+# Behaviour-cloning pre-training on a scripted expert, then normal PPO fine-tuning.
+arm: A3
+knowledge:
+  kind: demonstrations
+  n_episodes: 100              # fixed dataset, generated once and reused by every seed
+  bc_epochs: 300                # default; behaviour cloning plateaus here (35% acc at 30
+                                # epochs, 77% at 100, 81% at 300+). Tuned over [100, 300].
+  bc_batch_size: 256
+  bc_learning_rate: 0.0003
+  value_warmup_epochs: 100     # fit the critic to the demos' returns-to-go before PPO.
+                               # Without it the cloned policy collapses from 100% to 10%
+                               # in the first 10k PPO steps (random critic -> nonsense
+                               # advantages). Body is frozen during this stage.
+  # Demonstration environment steps are logged separately, and results are reported
+  # both ignoring them and charging them against the training budget (guide s4).
+  charge_demo_steps_to_budget: false
