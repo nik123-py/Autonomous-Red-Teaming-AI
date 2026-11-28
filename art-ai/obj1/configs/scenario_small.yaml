@@ -1,0 +1,13 @@
+scenario:
+  name: small          # NASim built-in: 8 hosts, 2 sensitive hosts, 72 flat actions
+  size_label: small
+
+# Episode step limit set from the PILOT, not tuned to a result: the scripted expert
+# (src/expert_policy.py) solves this scenario in a mean of 48.9 steps, so the limit is
+# ~3x the expert's path length. Committed before the full runs.
+env:
+  episode_step_limit: 150
+
+budget:
+  total_env_steps: 150000
+  eval_every_steps: 10000   # 16 evaluation points; 50 eval episodes each

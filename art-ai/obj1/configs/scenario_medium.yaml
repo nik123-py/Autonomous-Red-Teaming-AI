@@ -1,0 +1,14 @@
+scenario:
+  name: medium         # NASim built-in: 16 hosts, 2 sensitive hosts, 5 services
+  size_label: medium
+
+# As with `small`, set from the pilot: the scripted expert solves this scenario in a mean
+# of 212 steps (at a 63% success rate), so the limit is ~2x the expert's path length.
+# A 3x limit here would make evaluation cost dominate the run without changing the
+# ranking, since the expert's own successes almost all finish well inside 400 steps.
+env:
+  episode_step_limit: 400
+
+budget:
+  total_env_steps: 300000
+  eval_every_steps: 20000   # 16 evaluation points, matching `small`

@@ -1,0 +1,16 @@
+# A4 -- Masking + demonstrations (OPTIONAL). Only run if the core four finish early.
+arm: A4
+knowledge:
+  kind: mask_plus_demos
+  mask_undiscovered: true
+  mask_already_owned: true
+  mask_redundant_scans: true
+  n_episodes: 100
+  bc_epochs: 30
+  bc_batch_size: 256
+  bc_learning_rate: 0.0003
+  value_warmup_epochs: 100     # fit the critic to the demos' returns-to-go before PPO.
+                               # Without it the cloned policy collapses from 100% to 10%
+                               # in the first 10k PPO steps (random critic -> nonsense
+                               # advantages). Body is frozen during this stage.
+  charge_demo_steps_to_budget: false

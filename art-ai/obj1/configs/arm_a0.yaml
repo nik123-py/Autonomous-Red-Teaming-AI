@@ -1,0 +1,4 @@
+# A0 -- Baseline. Plain PPO, no knowledge. The reference every other arm is judged against.
+arm: A0
+knowledge:
+  kind: none

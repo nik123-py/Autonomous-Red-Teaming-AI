@@ -1,0 +1,15 @@
+# A2 -- Potential-based reward shaping (Yi and Liu [10]; Ng et al. [44]).
+# F(s,s') = gamma * Phi(s') - Phi(s), added to the environment reward during TRAINING only.
+# Every reported metric uses the original unshaped reward (enforced in src/ppo.py).
+#
+# SCOPE GUARD (guide s3): the potential must not use CVSS or EPSS scores. That is
+# Objective 4, and mixing it in here would confound both results.
+arm: A2
+knowledge:
+  kind: reward_shaping
+  lambda: 1.0                  # shaping coefficient; tuned like any other hyperparameter
+  potential:
+    # Observable-state progress measure. Weights are expert-defined, not score-derived.
+    w_compromised: 1.0         # value-weighted count of compromised hosts
+    w_reachable: 0.25          # bonus per discovered-and-reachable host
+    w_root: 0.5                # extra for root access

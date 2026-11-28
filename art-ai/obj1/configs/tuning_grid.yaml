@@ -1,0 +1,62 @@
+# Objective 1 -- tuning grid and selection rule.
+#
+# COMMITTED BEFORE THE TUNING STAGE WAS RUN. The selection rule in particular is fixed
+# here so it cannot be chosen after seeing which arm it favours (guide section 6 and
+# pitfall checklist: "never report results on seeds that were used to pick
+# hyperparameters", and never pick the metric after the fact either).
+#
+# EQUAL SEARCH BUDGET (guide section 6). Every arm searches exactly
+# `n_configs_per_arm` configurations on exactly the tuning seed set, so no arm gets more
+# search effort than another. For A2 and A3 the knowledge hyperparameter counts as one of
+# the six, which is why those two arms search learning rate x knowledge-parameter while
+# A0 and A1 -- which have no continuous knowledge parameter -- search learning rate x
+# entropy. That asymmetry is deliberate: equal NUMBER of configurations is the control,
+# not an identical axis. It is written up in README.md under "Deviations".
+
+selection:
+  metric: final_solve_rate        # primary: mean over the tuning seeds
+  tiebreak: learning_curve_auc    # used when the primary ties (expected for a saturated arm)
+  aggregate: mean
+  seed_set: tuning                # NEVER `final`
+
+n_configs_per_arm: 6              # asserted in src/tune.py; a grid of any other size aborts
+budget_fraction: 1.0              # tuning runs use the FULL scenario budget, so the
+                                  # selected settings are selected under the conditions
+                                  # they are then used in
+
+grids:
+  A0:
+    agent.learning_rate: [0.0001, 0.0003, 0.001]
+    agent.entropy_coef: [0.005, 0.02]
+  A1:
+    agent.learning_rate: [0.0001, 0.0003, 0.001]
+    agent.entropy_coef: [0.005, 0.02]
+  A2:
+    agent.learning_rate: [0.0001, 0.0003, 0.001]
+    knowledge.lambda: [1.0, 5.0]        # shaping coefficient; range set from the pilot
+                                        # diagnostic below, before any tuning run
+  A3:
+    agent.learning_rate: [0.0001, 0.0003, 0.001]
+    knowledge.bc_epochs: [100, 300]     # behaviour-cloning epochs; see note below
+  A4:
+    agent.learning_rate: [0.0001, 0.0003, 0.001]
+    knowledge.bc_epochs: [100, 300]
+
+# KNOWLEDGE-HYPERPARAMETER RANGES, and why they are what they are.
+#
+# These were set from pilot diagnostics, BEFORE any tuning run and before any final
+# seed was touched. Recording the reasoning here rather than in a commit message:
+#
+#   A3 bc_epochs [100, 300].  The original [10, 30] was simply too small. Measured on
+#     the pilot demonstrations, behaviour-cloning accuracy is 35% at 30 epochs, 77% at
+#     100 and 81% at 300, and flat from 300 to 600. The old range would have measured
+#     an under-trained clone and reported it as "demonstrations do not help".
+#
+#   A2 lambda [1.0, 5.0].  The potential is dominated by host VALUE: compromising a
+#     100-value goal host moves Phi by ~100, but the intermediate signal an agent can
+#     actually reach early -- discovering a host (+0.25) or compromising a worthless
+#     one (+1.0) -- is the same order as the per-step action cost of 1.0. At lambda 0.5
+#     the shaping is quieter than the cost it has to overcome, so the old [0.5, 1.0]
+#     range could only have measured "no effect". Potential-based shaping is
+#     policy-invariant for ANY lambda (Ng et al.), so a larger coefficient changes the
+#     learning dynamics without changing what is optimal -- it is a safe axis to widen.

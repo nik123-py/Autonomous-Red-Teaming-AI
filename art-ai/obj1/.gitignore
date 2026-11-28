@@ -1,0 +1,10 @@
+# Raw per-run output. Large, regenerable from configs/ + seeds, and the derived
+# tables in results/ are what the write-up cites.
+runs/
+
+# results/ IS tracked: runs.csv, curves.csv, audit.json, stats.{json,md} and the
+# figures are the deliverables. Nothing here is regenerable without the sweep.
+
+__pycache__/
+*.pyc
+.pytest_cache/
